@@ -1,0 +1,26 @@
+{
+  "name": "exporta-seeu",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "pretest": "npm run build",
+    "test:volume": "node scripts/volume.mjs",
+    "package": "npm run build && python3 scripts/package.py",
+    "chromium": "node scripts/chromium-mcp.mjs",
+    "test": "node --test --test-timeout=15000 test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "pdf-lib": "1.17.1"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "chrome-devtools-mcp": "1.14.0",
+    "esbuild": "0.28.2",
+    "linkedom": "0.18.15",
+    "ws": "8.23.2"
+  }
+}
