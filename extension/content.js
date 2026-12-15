@@ -19900,19 +19900,34 @@
     }
   }
 
+  // src/court.js
+  function normalizeCourt(value) {
+    return value?.normalize("NFKC").replace(/\s+/g, " ").trim().toLocaleLowerCase("pt-BR") ?? "";
+  }
+  function courtRelation(document2) {
+    const activeCourts = document2.querySelectorAll("#areaatuacao");
+    const labels = [...document2.querySelectorAll("#informacoesProcessuais label")].filter((label) => /^ju[ií]zo\s*:?$/i.test(label.textContent.trim()));
+    if (activeCourts.length !== 1 || labels.length !== 1) return "unknown";
+    const active = normalizeCourt(activeCourts[0].textContent);
+    const process = normalizeCourt(labels[0].closest("td")?.nextElementSibling?.textContent);
+    if (!active || !process) return "unknown";
+    return active === process ? "same" : "different";
+  }
+
   // src/content.js
   (() => {
     document.getElementById("exporta-seeu-probe")?.remove();
     const original = document.getElementById("exportarProcessoButton");
     if (!original) return;
-    if (globalThis.__exportaSeeuVersion === "1.1.1" && document.getElementById("exporta-seeu-button")) return;
+    if (globalThis.__exportaSeeuVersion === "1.2.0" && globalThis.__exportaSeeuProcessButton === original) return;
     globalThis.__exportaSeeuDispose?.();
     document.getElementById("exporta-seeu-row")?.remove();
-    globalThis.__exportaSeeuVersion = "1.1.1";
+    globalThis.__exportaSeeuVersion = "1.2.0";
     let active = false;
     let disposed = false;
     let controller;
     let peakHeapBytes = 0;
+    let processButton;
     const status = document.createElement("div");
     status.id = "exporta-seeu-status";
     status.setAttribute("role", "status");
@@ -19939,7 +19954,8 @@
       if (active) return;
       active = true;
       const started = Date.now();
-      const button = document.getElementById("exporta-seeu-button");
+      const button = event.currentTarget;
+      const previouslyDisabled = button.disabled;
       button.disabled = true;
       controller = new AbortController();
       try {
@@ -19980,30 +19996,19 @@
         report("failed", "N\xE3o foi poss\xEDvel concluir a exporta\xE7\xE3o.");
       } finally {
         active = false;
-        button.disabled = false;
+        button.disabled = previouslyDisabled;
       }
     };
+    const routeClick = (event) => {
+      if (courtRelation(document) === "different") void run(event);
+    };
     const mount = () => {
-      if (document.getElementById("exporta-seeu-button")) return;
       const source = document.getElementById("exportarProcessoButton");
-      if (!source) return;
-      const row = document.createElement("tr");
-      row.id = "exporta-seeu-row";
-      const cell = document.createElement("td");
-      const button = document.createElement("input");
-      button.className = source.className;
-      button.style.cssText = source.style.cssText;
-      button.id = "exporta-seeu-button";
-      button.type = "button";
-      button.value = "Processo de outra vara";
-      button.style.width = "auto";
-      button.style.minWidth = "134px";
-      button.style.paddingInline = "16px";
-      button.disabled = active;
-      button.addEventListener("click", run, true);
-      cell.append(button);
-      row.append(cell);
-      source.closest("tr").after(row);
+      if (!source || source === processButton) return;
+      processButton?.removeEventListener("click", routeClick, true);
+      processButton = source;
+      globalThis.__exportaSeeuProcessButton = source;
+      source.addEventListener("click", routeClick, true);
     };
     const observer = new MutationObserver(mount);
     observer.observe(original.closest("table").parentElement, { childList: true, subtree: true });
@@ -20015,7 +20020,8 @@
     globalThis.__exportaSeeuDispose = () => {
       disposed = true;
       observer.disconnect();
-      document.getElementById("exporta-seeu-row")?.remove();
+      processButton?.removeEventListener("click", routeClick, true);
+      globalThis.__exportaSeeuProcessButton = null;
       status.remove();
       controller?.abort();
       window.removeEventListener("pagehide", pageHide);

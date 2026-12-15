@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Exporta SEEU",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Exporta os documentos PDF acessíveis de um processo do SEEU em um único arquivo local.",
   "permissions": ["scripting"],
   "host_permissions": ["https://seeu.pje.jus.br/*", "https://seeu-transfer.s3.sa-east-1.amazonaws.com/*"],

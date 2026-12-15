@@ -32,9 +32,12 @@ O SEEU oferece a exportação da íntegra apenas para processos que tramitam na 
 
 ## Botão e sequência de exportação
 
-- A extensão deve inserir um botão com o texto **Processo de outra vara** no submenu exibido ao clicar em **Exportar**, imediatamente abaixo do botão **Processo** existente.
-- O botão deve ter aparência similar aos demais botões desse submenu, conforme a referência visual fornecida pelo usuário: fundo azul, texto branco, bordas arredondadas e altura, tipografia e espaçamento compatíveis com as opções **Capa** e **Processo**. Preserve a integração visual com a interface do SEEU.
-- Ao clicar em **Processo de outra vara**, execute o fluxo nesta ordem:
+- A extensão deve usar o botão **Processo** já existente no submenu **Exportar**, preservando seu texto, aparência, atributos e ação nativa. Não criar uma opção adicional **Processo de outra vara**; remover controles legados da extensão ao atualizar.
+- A cada clique, comparar o campo **Juízo** do processo, em `#informacoesProcessuais`, com a vara ativa exibida no topo, em `#areaatuacao`. Normalizar somente Unicode, caixa e espaços; não deduzir igualdade por trechos de nomes.
+- Se os valores forem iguais, deixar o clique seguir integralmente pelo fluxo nativo do SEEU, sem abrir o seletor da extensão.
+- Se forem diferentes, interceptar o clique antes da ação nativa e executar exclusivamente o fluxo da extensão. Não executar as duas exportações no mesmo clique.
+- Se algum valor estiver ausente, vazio ou ambíguo, preservar o fluxo nativo; não presumir que se trata de outra vara.
+- Quando o botão **Processo** encaminhar à extensão, executar o fluxo nesta ordem:
 
   1. Abrir o diálogo **Salvar como** para o usuário escolher o local e o nome do arquivo PDF final, antes de iniciar os downloads.
   2. Após a confirmação do destino, baixar todos os documentos PDF do processo aos quais o usuário tem acesso.

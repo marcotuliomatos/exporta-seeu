@@ -2,7 +2,7 @@
 
 ## Resultado esperado
 
-Uma extensão Chromium que acrescente **Processo de outra vara** imediatamente abaixo de **Processo**, no submenu **Exportar**, com aparência compatível com as opções existentes. Ao clicar, o usuário escolhe o local e o nome do PDF; a extensão baixa todos os PDFs acessíveis do processo, une os documentos na ordem dos autos e grava o arquivo escolhido. Sucesso só é informado depois de concluir a gravação.
+Uma extensão Chromium que use o botão **Processo** existente no submenu **Exportar**. Se o Juízo do processo coincidir com a vara ativa no topo, manter a exportação nativa; se diferir, usar a extensão. Nesse segundo caso, o usuário escolhe o local e o nome do PDF; a extensão baixa todos os PDFs acessíveis do processo, une os documentos na ordem dos autos e grava o arquivo escolhido. Sucesso só é informado depois de concluir a gravação. A opção adicional **Processo de outra vara** foi substituída por esse fluxo automático a pedido do usuário na manutenção 1.2.0.
 
 **Acréscimo solicitado pelo usuário durante a execução:** obter a capa nativa do SEEU e colocá-la no início do PDF consolidado, começando na primeira página, seguida pelos documentos na ordem dos autos. A capa é obrigatória; sua falha impede declarar conclusão. Reabrir a etapa 2 apenas para mapear essa obtenção, depois complementar as etapas 3–6, mantendo suas verificações anteriores e sem repetir os testes manuais de seletor já aprovados.
 
@@ -88,11 +88,11 @@ Definir como os bytes e o destino escolhido permanecem disponíveis durante a ex
 
 **Entrada:** arquitetura mínima definida.
 
-**Trabalho:** inserir **Processo de outra vara** logo abaixo de **Processo**, reutilizando o estilo do submenu. Vincular o clique ao caminho de seleção do destino já demonstrado. Garantir que reabrir o menu ou atualizar seu conteúdo não duplique a opção. Impedir exportações simultâneas pelo mesmo fluxo.
+**Trabalho:** integrar o caminho de seleção do destino ao submenu, preservando a interface nativa e impedindo exportações simultâneas. Na versão inicial foi inserida uma opção adicional; a manutenção 1.2.0 substitui essa opção por roteamento no botão Processo, conforme o Juízo, preservando o caminho nativo para a mesma vara.
 
 **Entrega:** interface integrada ao SEEU, ainda usando o PDF sintético para testar a escrita.
 
-**Concluída quando:** posição, texto e aparência correspondem ao requisito; o botão aparece uma única vez, mesmo após reabrir o menu; o clique abre o seletor e cancelar não inicia trabalho.
+**Concluída quando:** o botão Processo original mantém texto, aparência e ação nativa para a mesma vara; somente varas diferentes abrem o seletor da extensão; não há opção adicional ou handlers duplicados e cancelar o seletor não inicia downloads.
 
 **Limite:** observar somente o contêiner necessário se o menu for dinâmico. Não redesenhar a página nem criar outra interface de entrada.
 
@@ -206,6 +206,17 @@ Pedido do usuário: permitir fechar o aviso ao clicar nele; qualquer nova mensag
 3. Gerar o pacote 1.1.1, verificar integridade e registrar o resultado. Atualizar no navegador apenas por sessão MCP já ativa ou após confirmação de nova conexão, conforme `AGENTS.md`.
 
 Estado: concluída. Os 16 testes existentes passaram; verificações no DOM confirmaram fechamento por clique e reaparecimento em nova mensagem, tanto na mesma exportação quanto em outra. Integridade e checksums do ZIP aprovados. Versão 1.1.1 aplicada no Chromium após nova conexão MCP confirmada pelo usuário; clique de fechamento verificado na tela real, sem navegar a aba SEEU.
+
+## Manutenção 1.2.0 — Escolha automática no botão Processo
+
+Pedido do usuário: remover a opção adicional e usar o botão Processo existente. Comparar o juízo do processo com a vara ativa exibida no topo; igualdade mantém a ação nativa e diferença usa o fluxo da extensão.
+
+1. Confirmar os seletores reais e a comparação sem expor valores processuais ou navegar a aba. Critério: identificar ambos os campos e distinguir seus papéis.
+2. Vincular um listener em captura ao botão original, preservando seus atributos e handlers. Critério: mesma vara mantém ação nativa; vara diferente bloqueia a ação nativa antes de abrir o seletor; comparação ocorre em cada clique; leitura inconclusiva preserva a ação nativa. Remover o botão adicional e tratar reinjeção sem handlers duplicados.
+3. Testar comparação e comportamento do clique nos dois caminhos, incluindo dupla ativação, troca dos campos e reinjeção. Atualizar documentação e instruções para refletir o único ponto de entrada.
+4. Gerar pacote e aplicar pela sessão MCP existente, sem recarregar SEEU. Verificar botão único e roteamento com dados sintéticos em aba de teste separada, sem executar exportação nativa na aba real.
+
+Estado: concluída. Os 21 testes passaram. Verificação no Chromium, em aba sintética separada, confirmou os caminhos nativo/extensão, preservação do handler original, comparação dinâmica, fallback inconclusivo e aviso dispensável/reaberto. Aba de teste encerrada. Pacote íntegro e aplicado na aba real sem navegação: versão 1.2.0 vinculada ao elemento Processo original, handler nativo preservado e opção adicional removida.
 
 ## Referências para as decisões iniciais
 

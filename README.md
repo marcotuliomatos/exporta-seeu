@@ -1,6 +1,6 @@
 # Exporta SEEU
 
-Extensão Chromium para exportar PDFs acessíveis de processos de outras varas do SEEU. Acrescenta **Processo de outra vara** abaixo de **Processo**, no submenu **Exportar**.
+Extensão Chromium para exportar PDFs acessíveis de processos de outras varas do SEEU. Usa o botão **Processo** existente no submenu **Exportar**: mantém a exportação nativa quando o Juízo do processo coincide com a vara ativa e usa a extensão quando os valores diferem.
 
 O usuário escolhe o destino antes dos downloads. A extensão reúne a capa nativa e os documentos na ordem dos autos, acrescenta a numeração no padrão nativo e grava um único PDF local.
 

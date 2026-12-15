@@ -1,11 +1,12 @@
 import { enumerateDocuments, fetchHtml } from './collect.js';
 import { exportProcess } from './export.js';
+import { courtRelation } from './court.js';
 
 (() => {
   document.getElementById('exporta-seeu-probe')?.remove();
   const original = document.getElementById('exportarProcessoButton');
   if (!original) return;
-  if (globalThis.__exportaSeeuVersion === __EXPORTA_SEEU_VERSION__ && document.getElementById('exporta-seeu-button')) return;
+  if (globalThis.__exportaSeeuVersion === __EXPORTA_SEEU_VERSION__ && globalThis.__exportaSeeuProcessButton === original) return;
   globalThis.__exportaSeeuDispose?.();
   document.getElementById('exporta-seeu-row')?.remove();
   globalThis.__exportaSeeuVersion = __EXPORTA_SEEU_VERSION__;
@@ -13,6 +14,7 @@ import { exportProcess } from './export.js';
   let disposed = false;
   let controller;
   let peakHeapBytes = 0;
+  let processButton;
   const status = document.createElement('div');
   status.id = 'exporta-seeu-status';
   status.setAttribute('role', 'status');
@@ -39,7 +41,8 @@ import { exportProcess } from './export.js';
     if (active) return;
     active = true;
     const started = Date.now();
-    const button = document.getElementById('exporta-seeu-button');
+    const button = event.currentTarget;
+    const previouslyDisabled = button.disabled;
     button.disabled = true;
     controller = new AbortController();
     try {
@@ -71,30 +74,19 @@ import { exportProcess } from './export.js';
       report('failed', 'Não foi possível concluir a exportação.');
     } finally {
       active = false;
-      button.disabled = false;
+      button.disabled = previouslyDisabled;
     }
   };
+  const routeClick = event => {
+    if (courtRelation(document) === 'different') void run(event);
+  };
   const mount = () => {
-    if (document.getElementById('exporta-seeu-button')) return;
     const source = document.getElementById('exportarProcessoButton');
-    if (!source) return;
-    const row = document.createElement('tr');
-    row.id = 'exporta-seeu-row';
-    const cell = document.createElement('td');
-    const button = document.createElement('input');
-    button.className = source.className;
-    button.style.cssText = source.style.cssText;
-    button.id = 'exporta-seeu-button';
-    button.type = 'button';
-    button.value = 'Processo de outra vara';
-    button.style.width = 'auto';
-    button.style.minWidth = '134px';
-    button.style.paddingInline = '16px';
-    button.disabled = active;
-    button.addEventListener('click', run, true);
-    cell.append(button);
-    row.append(cell);
-    source.closest('tr').after(row);
+    if (!source || source === processButton) return;
+    processButton?.removeEventListener('click', routeClick, true);
+    processButton = source;
+    globalThis.__exportaSeeuProcessButton = source;
+    source.addEventListener('click', routeClick, true);
   };
   const observer = new MutationObserver(mount);
   observer.observe(original.closest('table').parentElement, { childList: true, subtree: true });
@@ -106,7 +98,8 @@ import { exportProcess } from './export.js';
   globalThis.__exportaSeeuDispose = () => {
     disposed = true;
     observer.disconnect();
-    document.getElementById('exporta-seeu-row')?.remove();
+    processButton?.removeEventListener('click', routeClick, true);
+    globalThis.__exportaSeeuProcessButton = null;
     status.remove();
     controller?.abort();
     window.removeEventListener('pagehide', pageHide);
